@@ -1,10 +1,11 @@
+# 注意：CuckooGradle插件已发布，正在等待Gradle插件中心审核，暂时不可用
 # What and Why?
 CuckooMaven是一个以Github Pages驱动的maven仓库，用于分发Cuckoo Dev Team的类库。
 
 它使用[CuckooGradle](https://github.com/zi-jing/CuckooGradle)来生成一个自定义的Json文件(`artifacts.json`)以便于其他程序解析。
 
 # 接入指南
-## 引入CuckooGradle
+## 引入CuckooGradle插件
 在你的`build.gradle`中应用CuckooGradle插件:
 ```
 plugins {
@@ -37,4 +38,55 @@ localPublishMavenPath=D:/repos/cuckoo-maven/maven
 ```
 `localPublishMavenPath`的值即为你clone到的目录中的`maven`目录路径，这个目录里通常包含`artifacts.json`、`index.html`、`main.css`、`main.js`、`planks_spruce.png`等文件，如果你看到了这些文件则说明你的路径正确。
 
-## 应用CuckooMaven中的库
+## 测试和发布
+### 发布配置
+在你的库的`build.gradle`中添加以下代码：
+```
+// 用于生成javadoc
+task javadocJar(type: Jar, dependsOn: javadoc) {
+    from javadoc.destinationDir
+    classifier 'javadoc'
+}
+
+// 指定build任务要生成哪些归档
+artifacts {
+    archives jar
+    archives sourceJar
+    archives javadocJar
+}
+
+// 发布配置
+publishing {
+    publications {
+        testLib(MavenPublication) { // testLib可以换成你的项目名字
+            artifact jar
+            artifact sourceJar
+            artifact javadocJar
+            pom {
+                groupId = project.group
+                artifactId = archivesBaseName
+                version = project.version
+                description = project.description
+            }
+        }
+    }
+    repositories {
+        if (project.hasProperty('localPublishMavenPath')) {
+            maven {
+                name = 'CuckooMaven'
+                url = uri(project.properties.localPublishMavenPath)
+            }
+        }
+    }
+}
+
+publish.dependsOn generateArtifactsJson
+```
+推荐再加入以下代码来强制使用UTF-8构建：
+```
+javadoc.options.encoding = 'UTF-8'
+compileJava.options.encoding = 'UTF-8'
+tasks.withType(JavaCompile) {
+    options.encoding = 'UTF-8'
+}
+```
