@@ -38,7 +38,7 @@ localPublishMavenPath=D:/repos/cuckoo-maven/maven
 ```
 `localPublishMavenPath`的值即为你clone到的目录中的`maven`目录路径，这个目录里通常包含`artifacts.json`、`index.html`、`main.css`、`main.js`、`planks_spruce.png`等文件，如果你看到了这些文件则说明你的路径正确。
 
-## 测试和发布
+## 使用、测试和发布
 ### 发布配置
 在你的库的`build.gradle`中添加以下代码：
 ```
@@ -90,3 +90,27 @@ tasks.withType(JavaCompile) {
     options.encoding = 'UTF-8'
 }
 ```
+
+## 在其他项目使用你的库
+编辑`build.gradle`中的`repositories`块，在开头添加`mavenLocal()`，在结尾添加
+```
+maven { url = 'https://zi-jing.github.io/cuckoo-maven/maven' }
+```
+示例：
+```
+repositories {
+    mavenLocal() // 这个是用来方便测试的
+    jcenter()
+    maven { url = 'https://zi-jing.github.io/cuckoo-maven/maven' }
+}
+```
+然后，在`dependencies`块中添加你需要的库。
+
+## 测试你的库
+在你的库项目中执行`publishToMavenLocal`任务，此时本地其他使用了这个库的项目都将使用你刚刚在本地构建的库(因为第一仓库被设成了`mavenLocal()`)
+
+此时你就可以在其他mod项目中测试你的库了。
+
+## 发布你的库
+### **注意：在发布之前必须要自增版本号**
+在你的库项目中执行`publish`任务，该库的所有归档以及所需文件都将自动生成。此时在Git中将你的更改commit并push即可上传至远程仓库。
