@@ -1,3 +1,4 @@
+~~什么你还在用Eclipse编辑gradle脚本? 快来用idea啊(逃~~
 # What and Why?
 CuckooMaven是一个以Github Pages驱动的maven仓库，用于分发Cuckoo Dev Team的类库。
 
