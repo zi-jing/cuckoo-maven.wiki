@@ -1,4 +1,3 @@
-# 注意：CuckooGradle插件已发布，正在等待Gradle插件中心审核，暂时不可用
 # What and Why?
 CuckooMaven是一个以Github Pages驱动的maven仓库，用于分发Cuckoo Dev Team的类库。
 
