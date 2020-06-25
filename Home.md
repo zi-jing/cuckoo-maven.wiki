@@ -135,6 +135,8 @@ repositories {
 
 由于添加命令行参数的方法无法与IDE交互，我们必须使用Settings来定义复合构建。
 
+
+
 编辑项目根目录下的`settings.gradle`文件（如果没有则创建），添加以下内容：
 
 ```groovy
@@ -177,6 +179,10 @@ CuckooGradleIncludeBuildPath=../TestLibrary
 保存文件后，在IDE中刷新Gradle项目，即可看到依赖库项目已经被包含到了主项目中，运行时主项目中相应的依赖会自动被替换为依赖库项目。
 
 如果运行时你的依赖并没有被替换，可以试试[手动指定哪些依赖应该被替换](https://docs.gradle.org/4.10.3/userguide/composite_builds.html#included_build_declaring_substitutions)。
+
+
+
+**后记**：**使用复合构建时要遵循一个原则：复合构建应该作为一个可选设置存在（例如上文示例代码中的那些条件判断就是为此编写的），且路径等参数应该让用户自由设置（使用`gradle.properties`），我们应该允许用户在不设置复合构建的情况下构建项目。当然，我们最好在项目Wiki或README中写明如何通过编辑`gradle.properties`来设置各个可选项。**
 
 ## 发布你的库
 ### **注意：在发布之前必须要自增版本号**
